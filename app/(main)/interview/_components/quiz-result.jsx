@@ -4,6 +4,7 @@ import { Trophy, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import ReactMarkdown from "react-markdown";
 
 export default function QuizResult({
   result,
@@ -40,7 +41,9 @@ export default function QuizResult({
           {result.questions.map((q, index) => (
             <div key={index} className="border rounded-lg p-4 space-y-2">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-medium">{q.question}</p>
+                <div className="font-medium">
+                  <ReactMarkdown>{q.question}</ReactMarkdown>
+                </div>
                 {q.isCorrect ? (
                   <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
                 ) : (
@@ -53,7 +56,7 @@ export default function QuizResult({
               </div>
               <div className="text-sm bg-muted p-2 rounded">
                 <p className="font-medium">Explanation:</p>
-                <p>{q.explanation}</p>
+                <ReactMarkdown>{q.explanation}</ReactMarkdown>
               </div>
             </div>
           ))}
