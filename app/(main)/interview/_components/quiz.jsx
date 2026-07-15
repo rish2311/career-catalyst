@@ -12,15 +12,29 @@ import {
 } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { generateQuiz, saveQuizResult } from "@/actions/interview";
 import QuizResult from "./quiz-result";
 import useFetch from "@/hooks/use-fetch";
 import { BarLoader } from "react-spinners";
+import ReactMarkdown from "react-markdown";
 
 export default function Quiz() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [showExplanation, setShowExplanation] = useState(false);
+
+  // New state for custom topic and question count
+  const [useCustomTopic, setUseCustomTopic] = useState(false);
+  const [customTopic, setCustomTopic] = useState("");
+  const [questionCount, setQuestionCount] = useState("10");
 
   const {
     loading: generatingQuiz,
@@ -76,11 +90,15 @@ export default function Quiz() {
     }
   };
 
+  const handleStartQuiz = () => {
+    generateQuizFn(useCustomTopic ? customTopic : "", parseInt(questionCount));
+  };
+
   const startNewQuiz = () => {
     setCurrentQuestion(0);
     setAnswers([]);
     setShowExplanation(false);
-    generateQuizFn();
+    handleStartQuiz();
     setResultData(null);
   };
 
@@ -103,14 +121,51 @@ export default function Quiz() {
         <CardHeader>
           <CardTitle>Ready to test your knowledge?</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <p className="text-muted-foreground">
-            This quiz contains 10 questions specific to your industry and
+            This quiz contains questions specific to your industry and
             skills. Take your time and choose the best answer for each question.
           </p>
+          
+          <div className="space-y-4">
+            <div className="flex flex-col space-y-2">
+              <Label>Number of Questions</Label>
+              <Select value={questionCount} onValueChange={setQuestionCount}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Select count" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10 Questions</SelectItem>
+                  <SelectItem value="15">15 Questions</SelectItem>
+                  <SelectItem value="20">20 Questions</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Custom Topic (Optional)</Label>
+              <div className="flex items-center space-x-2">
+                <Button 
+                  variant={useCustomTopic ? "default" : "outline"} 
+                  onClick={() => setUseCustomTopic(!useCustomTopic)}
+                  type="button"
+                >
+                  {useCustomTopic ? "Enabled" : "Disabled"}
+                </Button>
+                {useCustomTopic && (
+                  <Input 
+                    placeholder="e.g., Arrays, React Hooks, Python"
+                    value={customTopic}
+                    onChange={(e) => setCustomTopic(e.target.value)}
+                    className="flex-1"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
         </CardContent>
         <CardFooter>
-          <Button onClick={generateQuizFn} className="w-full">
+          <Button onClick={handleStartQuiz} className="w-full">
             Start Quiz
           </Button>
         </CardFooter>
@@ -128,7 +183,9 @@ export default function Quiz() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-lg font-medium">{question.question}</p>
+        <div className="text-lg font-medium">
+          <ReactMarkdown>{question.question}</ReactMarkdown>
+        </div>
         <RadioGroup
           onValueChange={handleAnswer}
           value={answers[currentQuestion]}
@@ -145,7 +202,9 @@ export default function Quiz() {
         {showExplanation && (
           <div className="mt-4 p-4 bg-muted rounded-lg">
             <p className="font-medium">Explanation:</p>
-            <p className="text-muted-foreground">{question.explanation}</p>
+            <div className="text-muted-foreground">
+              <ReactMarkdown>{question.explanation}</ReactMarkdown>
+            </div>
           </div>
         )}
       </CardContent>
